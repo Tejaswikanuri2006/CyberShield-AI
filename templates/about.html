@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="About CyberShield AI — project overview, objectives, Transformer IDS, CGAN, SHAP explainability, and technology stack.">
+  <title>About Project — CyberShield AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="{{ url_for('index') }}" class="brand" id="brand-logo">
+        <img src="{{ url_for('static', filename='images/logo.jpg') }}" alt="CyberShield AI logo" class="brand-logo">
+        <span class="brand-name">CyberShield <span class="brand-accent">AI</span></span>
+      </a>
+
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav class="nav-links" id="nav-links" aria-label="Main navigation">
+        <a href="{{ url_for('index') }}" class="nav-link" id="nav-home">Home</a>
+        <a href="{{ url_for('analysis') }}" class="nav-link" id="nav-analysis">Traffic Analysis</a>
+        <a href="{{ url_for('dashboard') }}" class="nav-link" id="nav-dashboard">Dashboard</a>
+        <a href="{{ url_for('performance') }}" class="nav-link" id="nav-performance">Model Performance</a>
+        <a href="{{ url_for('about') }}" class="nav-link active" id="nav-about">About Project</a>
+      </nav>
+
+      <div class="mode-pill {% if model_loaded %}mode-live{% else %}mode-demo{% endif %}">
+        <span class="mode-indicator"></span>
+        <span>{% if model_loaded %}Model Loaded{% else %}Demo Mode{% endif %}</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <div class="container">
+      <div class="page-header">
+        <div>
+          <p class="eyebrow">Documentation &amp; Architecture</p>
+          <h1>About Project</h1>
+          <p class="page-desc">A Hybrid Explainable AI Framework for Detecting AI-Generated Cyber Attacks Using Transformer-Based Intrusion Detection Systems.</p>
+        </div>
+      </div>
+
+      <section class="card about-section">
+        <h2>Project Overview</h2>
+        <p>
+          Modern networks face increasingly sophisticated, automated, and AI-generated cyber attacks that can bypass
+          traditional rule-based intrusion detection systems. This final-year project combines a
+          <strong>Transformer-based Intrusion Detection System (IDS)</strong> with
+          <strong>Conditional Generative Adversarial Networks (CGAN)</strong> for balanced and resilient training, and
+          <strong>SHAP (SHapley Additive exPlanations)</strong> for interpretable security decisions.
+        </p>
+        <p>
+          <strong>CyberShield AI</strong> serves as the web-based demonstration layer for this framework, allowing users to
+          upload CSV network traffic datasets such as CICIDS2017, inspect validated flow records, review traffic
+          distributions, and compare verified experimental performance.
+        </p>
+      </section>
+
+      <section class="card about-section">
+        <h2>Main Objectives</h2>
+        <ol class="objective-list">
+          <li>Detect both conventional and AI-generated malicious network traffic with higher accuracy than standard feedforward neural networks.</li>
+          <li>Use Conditional GANs during training to address severe class imbalance and expose the classifier to diverse synthetic attack patterns.</li>
+          <li>Provide clear, human-understandable explanations of model predictions using SHAP feature attribution where supported.</li>
+          <li>Deliver a clean, accessible web application that connects CSV preprocessing, model inference, and visual analytics without generating fake results.</li>
+        </ol>
+      </section>
+
+      <section class="about-concepts">
+        <article class="card concept-card">
+          <h3>Transformer-Based Intrusion Detection</h3>
+          <p>
+            Unlike traditional multilayer perceptrons that process input features rigidly, Transformer encoders apply
+            multi-head self-attention to learn how network flow features relate to one another across diverse traffic
+            conditions. In our evaluation, the Transformer model achieved <strong>94.27% accuracy</strong>, outperforming
+            the baseline Neural Network (<strong>90.36%</strong>) by <strong>3.91 percentage points</strong>.
+          </p>
+        </article>
+
+        <article class="card concept-card">
+          <h3>Conditional Generative Adversarial Networks (CGAN)</h3>
+          <p>
+            Intrusion datasets like CICIDS2017 contain far more benign traffic than rare attack categories. A Conditional
+            GAN learns class-conditioned traffic distributions to generate realistic synthetic attack samples for specific
+            labels. Training with CGAN-augmented data helps improve detection sensitivity for minority and evasive
+            AI-generated attacks.
+          </p>
+        </article>
+
+        <article class="card concept-card">
+          <h3>SHAP Explainability</h3>
+          <p>
+            Security analysts need to know <em>why</em> a flow was flagged as malicious rather than trusting a black-box
+            label. SHAP computes game-theoretic contribution scores for each input feature—showing which network
+            attributes pushed a decision toward Normal or Malicious. CyberShield AI automatically displays top SHAP
+            feature importances when the <code>shap</code> library is installed and supported by the loaded model.
+          </p>
+        </article>
+      </section>
+
+      <section class="card about-section">
+        <h2>Framework Pipeline</h2>
+        <div class="pipeline-row">
+          <div class="pipeline-stage">
+            <span class="mono pipeline-tag">Stage 01</span>
+            <strong>Traffic CSV</strong>
+            <p>CICIDS2017 or compatible flow features</p>
+          </div>
+          <div class="pipeline-arrow" aria-hidden="true">→</div>
+          <div class="pipeline-stage">
+            <span class="mono pipeline-tag">Stage 02</span>
+            <strong>Preprocessing</strong>
+            <p>Header cleanup, validation &amp; scaling</p>
+          </div>
+          <div class="pipeline-arrow" aria-hidden="true">→</div>
+          <div class="pipeline-stage">
+            <span class="mono pipeline-tag">Stage 03</span>
+            <strong>Transformer + CGAN</strong>
+            <p>Balanced, attention-based classification</p>
+          </div>
+          <div class="pipeline-arrow" aria-hidden="true">→</div>
+          <div class="pipeline-stage">
+            <span class="mono pipeline-tag">Stage 04</span>
+            <strong>SHAP &amp; Dashboard</strong>
+            <p>Explainable insights &amp; visual charts</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card about-section">
+        <h2>Technologies Used</h2>
+        <div class="tech-grid">
+          <div class="tech-item">
+            <span class="tech-name">HTML5, CSS3 &amp; JavaScript</span>
+            <span class="tech-role">Responsive frontend interface and interactions</span>
+          </div>
+          <div class="tech-item">
+            <span class="tech-name">Python Flask</span>
+            <span class="tech-role">Web routing, file uploads &amp; backend API</span>
+          </div>
+          <div class="tech-item">
+            <span class="tech-name">Pandas &amp; NumPy</span>
+            <span class="tech-role">CSV parsing, cleaning &amp; numerical processing</span>
+          </div>
+          <div class="tech-item">
+            <span class="tech-name">Scikit-learn &amp; Joblib</span>
+            <span class="tech-role">Feature scaling &amp; serialized model inference</span>
+          </div>
+          <div class="tech-item">
+            <span class="tech-name">Chart.js</span>
+            <span class="tech-role">Traffic distribution, attack &amp; accuracy charts</span>
+          </div>
+          <div class="tech-item">
+            <span class="tech-name">SHAP (Optional)</span>
+            <span class="tech-role">Feature attribution when supported by model</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p><strong>CyberShield AI</strong> — Hybrid Explainable AI Framework for Network Intrusion Detection</p>
+      <p class="footer-note">Built with Flask, Pandas, Scikit-learn &amp; Chart.js</p>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

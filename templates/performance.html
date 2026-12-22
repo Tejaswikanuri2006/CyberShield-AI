@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Model performance comparison between the Transformer IDS model and baseline Neural Network.">
+  <title>Model Performance — CyberShield AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="{{ url_for('index') }}" class="brand" id="brand-logo">
+        <img src="{{ url_for('static', filename='images/logo.jpg') }}" alt="CyberShield AI logo" class="brand-logo">
+        <span class="brand-name">CyberShield <span class="brand-accent">AI</span></span>
+      </a>
+
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav class="nav-links" id="nav-links" aria-label="Main navigation">
+        <a href="{{ url_for('index') }}" class="nav-link" id="nav-home">Home</a>
+        <a href="{{ url_for('analysis') }}" class="nav-link" id="nav-analysis">Traffic Analysis</a>
+        <a href="{{ url_for('dashboard') }}" class="nav-link" id="nav-dashboard">Dashboard</a>
+        <a href="{{ url_for('performance') }}" class="nav-link active" id="nav-performance">Model Performance</a>
+        <a href="{{ url_for('about') }}" class="nav-link" id="nav-about">About Project</a>
+      </nav>
+
+      <div class="mode-pill {% if model_loaded %}mode-live{% else %}mode-demo{% endif %}">
+        <span class="mode-indicator"></span>
+        <span>{% if model_loaded %}Model Loaded{% else %}Demo Mode{% endif %}</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <div class="container">
+      <div class="page-header">
+        <div>
+          <p class="eyebrow">Experimental Evaluation</p>
+          <h1>Model Performance</h1>
+          <p class="page-desc">Comparison of verified classification accuracy results from our intrusion detection research experiments.</p>
+        </div>
+      </div>
+
+      <section class="kpi-grid">
+        <article class="card kpi-card kpi-accent">
+          <span class="kpi-label">Transformer Model Accuracy</span>
+          <span class="kpi-value mono" id="perf-transformer">{{ "%.2f"|format(results[0].accuracy) }}%</span>
+          <span class="kpi-sub">{{ results[0].role }}</span>
+        </article>
+
+        <article class="card kpi-card">
+          <span class="kpi-label">Neural Network Accuracy</span>
+          <span class="kpi-value mono" id="perf-nn">{{ "%.2f"|format(results[1].accuracy) }}%</span>
+          <span class="kpi-sub">{{ results[1].role }}</span>
+        </article>
+
+        <article class="card kpi-card kpi-normal">
+          <span class="kpi-label">Accuracy Improvement</span>
+          <span class="kpi-value mono" id="perf-gain">+{{ "%.2f"|format(improvement) }}%</span>
+          <span class="kpi-sub">Transformer vs. Neural Network</span>
+        </article>
+      </section>
+
+      <section class="performance-grid">
+        <article class="card chart-card">
+          <div class="card-header">
+            <h2>Accuracy Comparison</h2>
+            <p class="card-sub">Reported test accuracy percentage (0–100% scale)</p>
+          </div>
+          <div class="chart-container">
+            <canvas id="performanceBarChart" aria-label="Model Accuracy Comparison Chart"></canvas>
+          </div>
+        </article>
+
+        <article class="card table-card">
+          <div class="card-header">
+            <h2>Recorded Benchmark Summary</h2>
+            <p class="card-sub">Verified project metrics</p>
+          </div>
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>Role</th>
+                  <th>Accuracy</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for item in results %}
+                <tr>
+                  <td><strong>{{ item.name }}</strong></td>
+                  <td class="muted">{{ item.role }}</td>
+                  <td class="mono {% if loop.first %}text-accent{% endif %}"><strong>{{ "%.2f"|format(item.accuracy) }}%</strong></td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="notice notice-info inline-note">
+            <strong>Academic Integrity Note:</strong> Only the verified accuracy results
+            (94.27% and 90.36%) are reported on this page. Additional metrics such as
+            Precision, Recall, F1-Score, ROC-AUC, or a confusion matrix have not been
+            invented and can be added once exported from the training notebook.
+          </div>
+        </article>
+      </section>
+
+      <script id="performance-data" type="application/json">
+        {{ {
+          "labels": [results[0].name, results[1].name],
+          "accuracies": [results[0].accuracy, results[1].accuracy]
+        } | tojson }}
+      </script>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p><strong>CyberShield AI</strong> — Hybrid Explainable AI Framework for Network Intrusion Detection</p>
+      <p class="footer-note">Built with Flask, Pandas, Scikit-learn &amp; Chart.js</p>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

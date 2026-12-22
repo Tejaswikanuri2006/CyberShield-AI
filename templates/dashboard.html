@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Traffic distribution and attack statistics dashboard for CyberShield AI.">
+  <title>Dashboard — CyberShield AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="{{ url_for('index') }}" class="brand" id="brand-logo">
+        <img src="{{ url_for('static', filename='images/logo.jpg') }}" alt="CyberShield AI logo" class="brand-logo">
+        <span class="brand-name">CyberShield <span class="brand-accent">AI</span></span>
+      </a>
+
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav class="nav-links" id="nav-links" aria-label="Main navigation">
+        <a href="{{ url_for('index') }}" class="nav-link" id="nav-home">Home</a>
+        <a href="{{ url_for('analysis') }}" class="nav-link" id="nav-analysis">Traffic Analysis</a>
+        <a href="{{ url_for('dashboard') }}" class="nav-link active" id="nav-dashboard">Dashboard</a>
+        <a href="{{ url_for('performance') }}" class="nav-link" id="nav-performance">Model Performance</a>
+        <a href="{{ url_for('about') }}" class="nav-link" id="nav-about">About Project</a>
+      </nav>
+
+      <div class="mode-pill {% if model_loaded %}mode-live{% else %}mode-demo{% endif %}">
+        <span class="mode-indicator"></span>
+        <span>{% if model_loaded %}Model Loaded{% else %}Demo Mode{% endif %}</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <div class="container">
+      <div class="page-header">
+        <div>
+          <p class="eyebrow">Traffic Overview</p>
+          <h1>Dashboard</h1>
+          <p class="page-desc">Visual summary of normal and malicious traffic from your most recently analyzed CSV dataset.</p>
+        </div>
+        <a href="{{ url_for('analysis') }}" class="btn btn-primary btn-sm" id="upload-new-btn">Analyze New CSV</a>
+      </div>
+
+      {% if not result %}
+      <section class="card empty-state">
+        <h2>No Traffic Dataset Analyzed Yet</h2>
+        <p>Upload a network traffic CSV file on the Traffic Analysis page to populate traffic counts and interactive charts here.</p>
+        <a href="{{ url_for('analysis') }}" class="btn btn-primary" id="empty-goto-analysis">Go to Traffic Analysis</a>
+      </section>
+      {% else %}
+
+      <div class="notice {% if result.mode == 'ml_model' %}notice-info{% else %}notice-demo{% endif %}">
+        <strong>{{ result.mode_label }}</strong> — Dataset: <span class="mono">{{ result.filename }}</span>
+        (analyzed <span class="mono">{{ result.analyzed_at }}</span>).
+        {% if result.mode == 'demo_labeled' %}
+        Counts reflect the dataset's ground-truth <code>{{ result.label_column }}</code> column (no trained model loaded).
+        {% elif result.mode == 'demo_unlabeled' %}
+        This CSV has no label column and no trained model is loaded, so classification charts are unavailable.
+        {% endif %}
+      </div>
+
+      <section class="kpi-grid">
+        <article class="card kpi-card">
+          <span class="kpi-label">Total Traffic Records</span>
+          <span class="kpi-value mono" id="dash-total">{{ "{:,}".format(result.total_records) }}</span>
+          <span class="kpi-sub">{{ result.numeric_feature_count }} numeric features detected</span>
+        </article>
+
+        <article class="card kpi-card kpi-normal">
+          <span class="kpi-label">Normal Traffic</span>
+          <span class="kpi-value mono" id="dash-normal">
+            {% if result.classified %}{{ "{:,}".format(result.normal_count) }}{% else %}—{% endif %}
+          </span>
+          <span class="kpi-sub">
+            {% if result.classified %}{{ result.normal_pct }}% of total traffic{% else %}Model required{% endif %}
+          </span>
+        </article>
+
+        <article class="card kpi-card kpi-malicious">
+          <span class="kpi-label">Malicious Traffic</span>
+          <span class="kpi-value mono" id="dash-malicious">
+            {% if result.classified %}{{ "{:,}".format(result.malicious_count) }}{% else %}—{% endif %}
+          </span>
+          <span class="kpi-sub">
+            {% if result.classified %}{{ result.malicious_pct }}% of total traffic{% else %}Model required{% endif %}
+          </span>
+        </article>
+      </section>
+
+      {% if result.classified %}
+      <section class="charts-grid">
+        <article class="card chart-card">
+          <div class="card-header">
+            <h2>Traffic Distribution</h2>
+            <p class="card-sub">Proportion of normal vs. malicious network flows</p>
+          </div>
+          <div class="chart-container chart-pie-container">
+            <canvas id="trafficPieChart" aria-label="Traffic Distribution Pie Chart"></canvas>
+          </div>
+        </article>
+
+        <article class="card chart-card">
+          <div class="card-header">
+            <h2>Attack Statistics</h2>
+            <p class="card-sub">Record count breakdown across detected attack categories</p>
+          </div>
+          {% if result.attack_breakdown %}
+          <div class="chart-container">
+            <canvas id="attackBarChart" aria-label="Attack Statistics Bar Chart"></canvas>
+          </div>
+          {% else %}
+          <div class="chart-empty">
+            <p>All records in this dataset are classified as <strong>Normal Traffic</strong> — zero malicious categories detected.</p>
+          </div>
+          {% endif %}
+        </article>
+      </section>
+
+      <script id="dashboard-data" type="application/json">
+        {{ {
+          "normalCount": result.normal_count,
+          "maliciousCount": result.malicious_count,
+          "attackBreakdown": result.attack_breakdown
+        } | tojson }}
+      </script>
+      {% else %}
+      <section class="card empty-state">
+        <h2>Classification Charts Unavailable</h2>
+        <p>The uploaded file <span class="mono">{{ result.filename }}</span> passed structural validation ({{ "{:,}".format(result.total_records) }} rows), but has no label column and no trained model is currently loaded in <code>models/</code>.</p>
+        <a href="{{ url_for('analysis') }}" class="btn btn-secondary" id="back-to-analysis">Upload Labeled CSV or Add Model</a>
+      </section>
+      {% endif %}
+
+      {% endif %}
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p><strong>CyberShield AI</strong> — Hybrid Explainable AI Framework for Network Intrusion Detection</p>
+      <p class="footer-note">Built with Flask, Pandas, Scikit-learn &amp; Chart.js</p>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
